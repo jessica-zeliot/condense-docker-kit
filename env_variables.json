@@ -1,0 +1,111 @@
+[
+  {
+    "env_name": "APP",
+    "variable_type": "String",
+    "mandatory": true,
+    "about_variable": "demo, intake, detect or dashboard"
+  },
+  {
+    "env_name": "KAFKA_BROKERS",
+    "variable_type": "String",
+    "mandatory": true,
+    "default_value": "localhost:9092",
+    "about_variable": "Kafka brokers, host:port, comma-separated"
+  },
+  {
+    "env_name": "KAFKA_USERNAME",
+    "variable_type": "String",
+    "mandatory": true,
+    "about_variable": "Kafka SASL username"
+  },
+  {
+    "env_name": "KAFKA_PASSWORD",
+    "variable_type": "Password",
+    "mandatory": true,
+    "about_variable": "Kafka SASL password"
+  },
+  {
+    "env_name": "KAFKA_SECURITY_PROTOCOL",
+    "variable_type": "String",
+    "mandatory": false,
+    "about_variable": "Empty = SASL_PLAINTEXT"
+  },
+  {
+    "env_name": "KAFKA_SASL_MECHANISM",
+    "variable_type": "String",
+    "mandatory": false,
+    "about_variable": "Empty = SCRAM-SHA-512"
+  },
+  {
+    "env_name": "KIT_TOKEN",
+    "variable_type": "Password",
+    "mandatory": false,
+    "about_variable": "intake: token used by sandboxes, 16+ chars"
+  },
+  {
+    "env_name": "HOST_TOKEN",
+    "variable_type": "Password",
+    "mandatory": false,
+    "about_variable": "intake: token used by CI hosts, 16+ chars"
+  },
+  {
+    "env_name": "RULES_JSON",
+    "variable_type": "String",
+    "mandatory": false,
+    "about_variable": "intake: full rules JSON; empty = built in"
+  },
+  {
+    "env_name": "OUTPUT_TOPIC",
+    "variable_type": "Output Topic",
+    "mandatory": false,
+    "about_variable": "intake: guard.events; detect: guard.verdicts"
+  },
+  {
+    "env_name": "INPUT_TOPIC",
+    "variable_type": "Input Topic",
+    "mandatory": false,
+    "about_variable": "detect: guard.events"
+  },
+  {
+    "env_name": "EVENTS_TOPIC",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "guard.events",
+    "about_variable": "demo, dashboard: events topic"
+  },
+  {
+    "env_name": "VERDICTS_TOPIC",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "guard.verdicts",
+    "about_variable": "demo, intake, dashboard: verdicts topic"
+  },
+  {
+    "env_name": "SILENCE_S",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "20",
+    "about_variable": "detect: seconds without heartbeat to flag"
+  },
+  {
+    "env_name": "REPLAY_HOURS",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "2",
+    "about_variable": "Hours of history to reload on restart"
+  },
+  {
+    "env_name": "PACE",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "1.5",
+    "about_variable": "demo: scene speed; a higher number is slower"
+  },
+  {
+    "env_name": "PORT",
+    "variable_type": "String",
+    "mandatory": false,
+    "default_value": "8080",
+    "about_variable": "demo, intake, dashboard: HTTP port"
+  }
+]

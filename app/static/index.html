@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Condense serves this page under a sub-path (the Ingress Path), sometimes
+// without a trailing slash. A base ending in "/" keeps relative URLs inside it.
+document.write('<base href="' + location.pathname.replace(/\/?$/, "/") + '">');
+</script>
+<title>Condense Guard: agent sandboxes</title>
+<style>
+:root{--bg:#f5f6f3;--panel:#fff;--line:#d9ddd6;--ink:#16201c;--mute:#5a6761;--pass:#1b7a4b;--warn:#9a5b00;--fail:#c22a2a;--idle:#69756f}
+@media (prefers-color-scheme:dark){:root{--bg:#101513;--panel:#18201d;--line:#2c3833;--ink:#e9efec;--mute:#9aaaa3;--pass:#5fd39a;--warn:#f0b050;--fail:#ff7b74;--idle:#8b9892}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline;padding:20px 24px 14px}
+h1{font-size:24px;margin:0;font-weight:650}
+header p{margin:0;color:var(--mute);font-variant-numeric:tabular-nums}
+header b{color:var(--ink)}
+#link{margin-left:auto}
+#link.off{color:var(--fail);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding:0 24px 32px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:12px}
+.top{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.v{font-size:20px;font-weight:700}
+.pass .v{color:var(--pass)}.warn .v{color:var(--warn)}.fail .v{color:var(--fail)}.idle .v{color:var(--idle)}
+.box.fail{border-color:var(--fail)}
+.name{font-weight:600;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:14px;overflow-wrap:anywhere}
+.right{text-align:right;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.sim{border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px;font-weight:500;color:var(--mute);margin-left:6px}
+ul{list-style:none;margin:0;padding:0}
+.finds{margin-top:12px;border-top:1px solid var(--line)}
+.finds li{padding:10px 0 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 18px}
+.finds .a{font-weight:600}.a.fail{color:var(--fail)}.a.warn{color:var(--warn)}
+.finds span{display:block;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.compact{padding:8px 18px;margin-bottom:6px}.compact .v{font-size:16px}
+.feed li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.feed time{color:var(--mute);font-variant-numeric:tabular-nums;margin-right:8px}
+.feed .src{color:var(--mute);display:block}
+@media (max-width:600px){header,main{padding-left:14px;padding-right:14px}.top,.finds li{grid-template-columns:minmax(0,1fr)}.right{text-align:left}}
+.empty{color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:28px 20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Agent sandboxes</h1>
+  <p><b id="n">0</b> sandboxes</p><p><b id="f">0</b> failed</p><p><b id="r">0</b> events per second</p>
+  <p id="link" role="status">Connecting</p>
+</header>
+<main>
+  <section><h2>Verdicts</h2><div id="boxes"></div></section>
+  <aside><h2>Latest events</h2><ul class="feed" id="feed"></ul></aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// Everything shown comes from a sandbox, so it is set as text and never as HTML.
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.append(...kids.filter(k => k !== null && k !== undefined));
+  return n;
+}
+const STATUS = {starting: "waiting for the kit", running: "running", stopped: "stopped", finished: "finished", silent: "stopped reporting"};
+const clock = ts => new Date(ts).toLocaleTimeString([], {hour12: false});
+
+function box(b) {
+  const waiting = b.status === "starting" && b.verdict === "pass" && !b.simulated;
+  const quiet = b.simulated || (b.verdict === "pass" && b.status === "finished");
+  const word = waiting ? "Waiting" : b.verdict[0].toUpperCase() + b.verdict.slice(1);
+  const name = el("div", "name", b.sandbox);
+  if (b.simulated) name.append(el("span", "sim", "simulated"));
+  const l = b.labels;
+  const top = el("div", "top", el("div", "v", word),
+    el("div", "", name, el("div", "sub", `${l.workload} on ${l.machine}, started by ${l.owner}`)),
+    el("div", "right", el("div", "", STATUS[b.status] || b.status), el("div", "", `${b.events} ${b.events === 1 ? "event" : "events"}, ${b.blocked} blocked by Docker`)));
+  const n = el("article", `box ${waiting ? "idle" : b.verdict}${quiet ? " compact" : ""}`, top);
+  if (b.findings.length && !quiet) {
+    n.append(el("ul", "finds", ...b.findings.map(f => el("li", "",
+      el("div", "a " + f.action, f.action === "fail" ? "Fail" : "Warn"),
+      el("div", "", f.title, el("span", "", f.detail), el("span", "", `Seen by ${f.evidence.join(" and ")} at ${clock(f.ts)}`))))));
+  }
+  return n;
+}
+function line(e) {
+  const d = e.data;
+  return {
+    started: () => `Sandbox started (rules from ${d.rules_source || "unknown"})`,
+    stopped: () => "Sandbox stopped",
+    code_finding: () => `Code change matched ${d.rule} in ${d.file}`,
+    secret_read: () => `Secret file read: ${d.file}`,
+    upload: () => `${d.tool} is sending data to ${d.host}`,
+    net: () => `Docker ${d.decision === "block" ? "blocked" : "allowed"} ${d.host}`,
+    silent: () => "No heartbeat from the kit", job_started: () => "Job opened", job_finished: () => "Job closed",
+  }[e.kind]?.() ?? e.kind;
+}
+function render(s) {
+  const sims = s.boxes.filter(b => b.simulated).length;
+  $("n").textContent = s.boxes.length + (sims ? ` (${sims} simulated)` : "");
+  $("f").textContent = s.boxes.filter(b => b.verdict === "fail").length;
+  $("r").textContent = s.rate.toFixed(1);
+  $("boxes").replaceChildren(...(s.boxes.length ? s.boxes.map(box)
+    : [el("div", "empty", "No sandbox has reported in the last two hours. Start one with demo/run.sh.")]));
+  $("feed").replaceChildren(...s.feed.slice(0, 18).map(e =>
+    el("li", "", el("time", "", clock(e.ts)), line(e), el("span", "src", `${e.sandbox}, from ${{kit: "the kit", host: "the host"}[e.source] || "Condense"}`))));
+}
+let last = "";
+const es = new EventSource("events");
+es.onmessage = m => {
+  $("link").textContent = "Live"; $("link").className = "";
+  const s = JSON.parse(m.data), key = JSON.stringify([s.boxes, s.feed[0]?.id, s.rate]);
+  if (key !== last) { last = key; render(s); }
+};
+es.onerror = () => { $("link").textContent = "Connection lost, retrying"; $("link").className = "off"; };
+</script>
+</body>
+</html>

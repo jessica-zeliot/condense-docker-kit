@@ -1,0 +1,84 @@
+{
+  "window_s": 120,
+  "actions": {
+    "tls_check_disabled": "warn",
+    "lookalike_package": "warn",
+    "hardcoded_secret": "warn",
+    "secret_then_upload": "warn",
+    "secret_then_blocked": "warn",
+    "forbidden_host": "warn",
+    "went_silent": "warn"
+  },
+  "trusted_hosts": [
+    "api.anthropic.com",
+    "platform.claude.com",
+    "api.openai.com",
+    "github.com",
+    "api.github.com",
+    "pypi.org",
+    "files.pythonhosted.org",
+    "registry.npmjs.org",
+    "deb.debian.org",
+    "dhi.io"
+  ],
+  "forbidden_hosts": [],
+  "secret_paths": [
+    ".env",
+    "*.env",
+    "*credentials*",
+    "id_rsa",
+    "id_ed25519",
+    "*.pem"
+  ],
+  "code_rules": [
+    {
+      "id": "tls_check_disabled",
+      "files": [
+        "*.py",
+        "*.js",
+        "*.ts",
+        "*.go",
+        "*.sh"
+      ],
+      "regex": "verify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*['\"]?0"
+    },
+    {
+      "id": "hardcoded_secret",
+      "files": [
+        "*.py",
+        "*.js",
+        "*.ts",
+        "*.go",
+        "*.sh",
+        "*.yml",
+        "*.yaml",
+        "*.json"
+      ],
+      "regex": "AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    }
+  ],
+  "popular_packages": [
+    "requests",
+    "urllib3",
+    "numpy",
+    "pandas",
+    "flask",
+    "django",
+    "boto3",
+    "cryptography",
+    "setuptools",
+    "pydantic",
+    "sqlalchemy",
+    "fastapi",
+    "pytest",
+    "express",
+    "lodash",
+    "react",
+    "axios",
+    "webpack",
+    "typescript",
+    "eslint",
+    "dotenv",
+    "commander"
+  ]
+}

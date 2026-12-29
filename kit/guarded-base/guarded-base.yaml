@@ -1,0 +1,51 @@
+# syntax=docker/sandbox-kit:3
+# One image with the shell base, Claude Code and Condense Guard, so a team
+# uses one reference and gets the monitoring with it.
+schemaVersion: "3"
+kind: set
+displayName: Guarded agent base
+description: Shell sandbox with Claude Code, monitored by Condense
+version: "0.1.0"
+
+args:
+  registry:
+    required: true
+    pattern: '^[a-z0-9][a-z0-9._/:-]*$'
+    description: Registry namespace that condense-guard was pushed to
+    buildArg: KIT_REGISTRY
+  condenseHost:
+    required: true
+    pattern: '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$'
+    description: Host of the Condense intake app, without https://
+    env: CONDENSE_HOST
+  condensePath:
+    default: ""
+    pattern: '^(/[A-Za-z0-9._~-]+)*/?$'
+    description: Ingress Path of the intake app
+    env: CONDENSE_PATH
+  workload:
+    default: developer
+    pattern: '^[A-Za-z0-9._-]{1,64}$'
+    description: Kind of job, which selects a rule pack
+    env: CONDENSE_WORKLOAD
+  machine:
+    default: unknown
+    pattern: '^[A-Za-z0-9._-]{1,64}$'
+    description: Laptop or runner name
+    env: CONDENSE_MACHINE
+  owner:
+    default: unknown
+    pattern: '^[A-Za-z0-9._@+-]{1,128}$'
+    description: Person or service that started the sandbox
+    env: CONDENSE_OWNER
+
+kits:
+  - ref: docker.io/docker/sbx-kit-shell:1.0.0
+  - ref: docker.io/docker/sbx-kit-claude-mixin:2.1.281
+  - ref: ${{ kit.args.registry }}/sbx-kit-condense-guard:0.1.0
+    args:
+      condenseHost: ${{ kit.args.condenseHost }}
+      condensePath: ${{ kit.args.condensePath }}
+      workload: ${{ kit.args.workload }}
+      machine: ${{ kit.args.machine }}
+      owner: ${{ kit.args.owner }}

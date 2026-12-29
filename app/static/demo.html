@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Condense serves this page under a sub-path (the Ingress Path), sometimes
+// without a trailing slash. The recorded copy talks to no server and needs no base.
+const RECORDING = /*RECORDING*/null;
+if (!RECORDING) document.write('<base href="' + location.pathname.replace(/\/?$/, "/") + '">');
+</script>
+<title>Condense Guard demo</title>
+<meta name="claude:search" content="Presenter screen for a concept demo of Condense watching AI coding agents in simulated Docker sandboxes. Pick one of five scenes to play a terminal session beside live pass, warn and fail verdicts. White two-panel layout in Zeliot blue, black and gray. Also called an agent security demo or data exfiltration demo.">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#257df0;--blue-2:#2970f1;--tint:#e9f2fd;--ink:#000;--soft:#1c1d21;--body:#767678;--line:#e6e6e6;--card:#fcfcfc;--green:#259d55;--amber:#edb62e;--red:#ea3a3a;--red-tint:#feebeb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--body);font:400 16px/24px Manrope,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;height:100vh;min-height:760px}
+header,.title,nav,#caption,main{width:100%;max-width:1440px;margin-inline:auto;padding-inline:32px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding-block:20px;color:var(--ink)}
+header svg{flex:none}
+#about{margin:0;color:var(--body);font-size:14px;line-height:20px}
+#about b{display:inline-block;margin-right:10px;background:var(--tint);color:var(--blue);border-radius:6px;padding:3px 10px;font-weight:600}
+.title{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-bottom:16px}
+h1{margin:0;font-size:28px;line-height:38px;font-weight:500;color:var(--ink)}
+h1 span{color:var(--blue)}
+.act{display:flex;flex-wrap:wrap;gap:12px}
+button{font:600 14px/18px Manrope,Inter,system-ui,sans-serif;border-radius:8px;min-height:40px;padding:0 28px;cursor:pointer;border:1px solid var(--blue);background:#fff;color:var(--blue)}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button:disabled{cursor:default}
+#next{background:var(--blue);color:#fff}
+#next:hover:not(:disabled){background:var(--blue-2)}
+#next:disabled{background:var(--line);border-color:var(--line);color:var(--body)}
+#reset:hover{background:var(--tint)}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding-bottom:16px}
+nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;border-color:var(--line);color:var(--soft);font-weight:500;text-align:left}
+nav button:hover:not(:disabled){border-color:var(--blue)}
+nav button.playing{background:var(--tint);border-color:var(--blue);color:var(--soft)}
+nav button.error{border-color:var(--red)}
+nav svg{display:none;flex:none;color:var(--blue)}
+nav button.done svg{display:block}
+#caption div{background:var(--tint);border-left:4px solid var(--blue);padding:16px 24px;color:var(--soft);font-size:20px;line-height:28px;font-weight:500;min-height:60px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;padding-block:20px 28px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;display:flex;flex-direction:column;overflow:hidden}
+h2{margin:0 0 12px;font-size:18px;line-height:26px;font-weight:500;letter-spacing:.02em;color:var(--soft)}
+h2 span{color:var(--body);font-size:14px;letter-spacing:0;margin-left:10px;font-weight:400}
+#term{flex:1;overflow:auto;font:14px/24px "Fira Code",ui-monospace,Menlo,Consolas,monospace;font-variant-ligatures:none;color:var(--soft)}
+#term div{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid transparent;padding-left:10px}
+#term .cmd{margin-top:10px;font-weight:500;color:var(--ink)}
+#term .cmd:first-child{margin-top:0}
+#term .dim{color:var(--body)}
+#term .agent{color:var(--blue)}
+#term .del{color:var(--body);text-decoration:line-through}
+#term .ok,#term .pass{border-color:var(--green)}
+#term .warn{border-color:var(--amber)}
+#term .fail{border-color:var(--red)}
+.side{flex:1;overflow:auto;margin-right:-12px;padding-right:12px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:16px;font-size:14px;line-height:20px}
+.flow b{display:block;color:var(--ink);font-size:28px;line-height:36px;font-weight:500;font-variant-numeric:tabular-nums}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+.box.failed,.tile.failed{border-color:var(--red)}
+.head{display:flex;gap:14px;align-items:flex-start}
+.state{flex:none;display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:4px 12px;font-size:14px;line-height:20px;font-weight:600;color:var(--soft);background:#f4f4f4}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--body)}
+.pass.state::before{background:var(--green)}.warn.state::before{background:var(--amber)}.fail.state::before{background:var(--red)}
+.fail.state{background:var(--red-tint)}
+.name,.what{font-weight:500;color:var(--soft);overflow-wrap:anywhere}
+small{display:block;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.find{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.tile .state{padding:2px 10px}
+.tile small{padding:4px 2px 0}
+h3{margin:4px 0 6px;font-size:14px;line-height:20px;font-weight:600;color:var(--soft)}
+#feed{list-style:none;margin:0;padding:0;font-size:14px;line-height:20px}
+#feed li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+#feed span{color:var(--soft)}
+#feed time{font-variant-numeric:tabular-nums}
+#feed em{font-style:normal}
+.empty{margin:0 0 16px}
+@media (max-width:900px){
+body{height:auto;min-height:100vh}
+header,.title,nav,#caption,main{padding-inline:16px}
+h1{font-size:24px;line-height:31px}
+nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#caption div{font-size:18px;line-height:26px;padding:14px 16px}
+main{grid-template-columns:minmax(0,1fr)}
+section{padding:16px}
+#term{min-height:200px;max-height:400px}
+.side{overflow:visible;margin:0;padding:0}
+#feed li{grid-template-columns:66px minmax(0,1fr)}#feed em{grid-column:2}
+}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 81 20" width="81" height="20" role="img" aria-label="Zeliot" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M27.249 0H14.972v1.926h12.277zm0 18.074H14.972V20h12.277zm14.946 0H29.918V20h12.277z"/><path d="M31.84 0h-1.922v18.716h1.922zm14.785 4.845-1.922-.905V20h1.922zM75.11 0h-1.922v19.999h1.922z"/><path d="M80.288 0H68.011v1.926h12.277zM25.648 10.464H14.972v1.926h10.676zm0-2.986H14.972v1.926h10.676z"/><path d="M16.894 11.64h-1.922v7.487h1.922zm0-11.212h-1.922v8.021h1.922zM10.074 0H0v1.926h9.263zm2.203 18.074H3.05L2.239 20h10.038z"/><path d="M10.074 0h-1.6L.037 20h1.6zm41.668 5.834c2.263-4.018 6.574-5.426 10.817-3.442 4.242 1.982 5.939 6.194 4.32 10.514l1.453.679c1.951-5.166-.648-10.937-5.805-12.891-4.618-1.751-9.819.145-12.236 4.459l1.451.68z"/><path d="M66.344 14.072c-2.242 4.087-6.595 5.534-10.867 3.537s-5.968-6.271-4.282-10.615l-1.455-.679c-2.02 5.139.502 10.945 5.631 12.968 4.69 1.851 10.022-.093 12.428-4.531l-1.456-.679z"/><path d="M12.277 0h-1.601L2.239 20h1.601zm41.494 6.866c1.762-3.029 4.517-3.85 7.75-2.344s4.362 4.15 3.178 7.449l1.45.679c1.426-3.824-.213-7.798-3.966-9.552S54.328 2.638 52.321 6.19z"/><path d="M64.157 13.134c-1.761 3.029-4.517 3.85-7.75 2.344-3.232-1.506-4.364-4.15-3.177-7.447l-1.451-.68c-1.426 3.825.213 7.799 3.965 9.552 3.751 1.753 7.858.46 9.865-3.092l-1.451-.677z"/><path d="M46.624 0h-1.922v2.454l1.922.923z"/></svg>
+  <p id="about" role="status"><b>Concept Demo</b><span id="note">Connecting</span></p>
+</header>
+<div class="title">
+  <h1>Condense® Guard for <span>Docker Sandboxes</span></h1>
+  <div class="act"><button id="next">Play Next Scene</button><button id="reset">Start Over</button></div>
+</div>
+<nav id="nav" aria-label="Scenes"></nav>
+<div id="caption" aria-live="polite"><div id="say"></div></div>
+<main>
+  <section><h2>Sandbox Terminal<span>simulated</span></h2><div id="term" tabindex="0" aria-label="Terminal"></div></section>
+  <section>
+    <h2>Condense<span id="mode"></span></h2>
+    <div class="side" tabindex="0" aria-label="Condense results">
+      <div class="flow"><div><b id="cE">0</b>Events received</div><div><b id="cV">0</b>Sandboxes judged</div><div><b id="cT">-</b>Typical time to decide</div></div>
+      <div id="boxes"></div>
+      <h3>Latest Events</h3>
+      <ul id="feed"></ul>
+    </div>
+  </section>
+</main>
+<script>
+{
+const SCENES = [["kit", "Add the Kit"], ["badcode", "Bad Code"], ["exfil", "Data Exfiltration"], ["rules", "Rules per Workload"], ["fleet", "Fleet and Rule Change"]];
+const HINT = "Pick a scene, or press the space bar to play the next one.";
+const CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" role="img" aria-label="played"><path d="M20 6 9 17l-5-5"/></svg>';
+const $ = id => document.getElementById(id);
+let boxes, feed, times, events, judged, scenes, mode = RECORDING ? "recorded" : "";
+const ABOUT = {
+  workspace: ["live in the workspace", "The Docker side is simulated. Verdicts come from Condense, live."],
+  local: ["detection code running locally", "The Docker side is simulated. Verdicts come from Condense Guard's detection code, running locally."],
+  recorded: ["recorded run", "The Docker side is simulated. This is a recording of a real detection run."],
+};
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.append(...kids.filter(k => k != null));
+  return n;
+}
+const clock = ts => new Date(ts).toLocaleTimeString([], {hour12: false});
+const word = b => b.status === "starting" ? "Starting" : b.verdict[0].toUpperCase() + b.verdict.slice(1);
+const seen = e => e.map(x => x === "kit" ? "the kit, inside the sandbox" : x === "host log" ? "Docker's network log, outside it" : x).join(" and ");
+
+function blank() { boxes = new Map(); feed = []; }
+function wipe() { blank(); times = new Map(); events = 0; judged = new Set(); scenes = {}; $("term").replaceChildren(); }
+function describe(e) {
+  const d = e.data;
+  return ({started: () => "Sandbox started, rules loaded", code_finding: () => `Code change matched a rule in ${d.file}`,
+    secret_read: () => `Secret file read: ${d.file}`, upload: () => `${d.tool} is sending data to ${d.host}`,
+    net: () => `Docker ${d.decision === "block" ? "blocked" : "allowed"} ${d.host}`,
+    job_started: () => "Job opened", job_finished: () => "Job closed"}[e.kind] || (() => e.kind))();
+}
+const apply = {
+  reset(m) { mode = m.mode; wipe(); $("say").textContent = HINT; },
+  clear() { blank(); $("term").replaceChildren(); },
+  scene(m) { scenes[m.id] = m.state; },
+  caption(m) { $("say").textContent = m.text; },
+  term(m) { $("term").append(el("div", m.cls, m.text)); $("term").scrollTop = 1e9; },
+  event(m) { events++; feed.unshift(m.ev); feed.length = Math.min(feed.length, 40); },
+  box(m) {
+    boxes.set(m.box.sandbox, m.box); judged.add(m.box.sandbox);
+    m.box.findings.forEach((f, i) => times.set(m.box.sandbox + i, f.decided - f.rx));
+  },
+};
+function card(b) {
+  const n = el("article", "box" + (b.verdict === "fail" ? " failed" : ""),
+    el("div", "head", el("strong", "state " + (b.status === "starting" ? "" : b.verdict), word(b)), el("div", "", el("div", "name", b.sandbox),
+      el("small", "", `${b.labels.workload} on ${b.labels.machine}, started by ${b.labels.owner}`))));
+  for (const f of b.findings) n.append(el("div", "find", el("div", "what", f.title), el("small", "", f.detail), el("small", "", "Seen by " + seen(f.evidence))));
+  return n;
+}
+function tile(b) {
+  return el("div", "tile" + (b.verdict === "fail" ? " failed" : ""), el("strong", "state " + (b.status === "starting" ? "" : b.verdict), word(b)), el("small", "", b.labels.owner));
+}
+const upNext = () => SCENES.find(([id]) => scenes[id] !== "done");
+function draw() {
+  $("mode").textContent = (ABOUT[mode] || [""])[0];
+  if (ABOUT[mode]) $("note").textContent = ABOUT[mode][1];
+  const busy = Object.values(scenes).includes("playing");
+  for (const [id] of SCENES) {
+    const b = $("s-" + id);
+    b.className = scenes[id] || "";
+    b.disabled = busy || !mode;
+  }
+  $("next").disabled = busy || !mode || !upNext();
+  $("cE").textContent = events;
+  $("cV").textContent = judged.size;
+  const t = [...times.values()].sort((a, b) => a - b);
+  $("cT").textContent = t.length ? `${Math.max(1, t[t.length >> 1])} ms` : "-";
+  const all = [...boxes.values()];
+  $("boxes").replaceChildren(...(all.length > 6 ? [el("div", "tiles", ...all.map(tile))]
+    : all.length ? all.reverse().map(card) : [el("p", "empty", "No sandboxes yet.")]));
+  $("feed").replaceChildren(...feed.slice(0, 8).map(e =>
+    el("li", "", el("time", "", clock(e.ts)), el("span", "", describe(e)), el("em", "", e.source === "kit" ? "from the kit" : "from the host"))));
+}
+function take(msgs) { for (const m of msgs) apply[m.type]?.(m); draw(); }
+
+let timers = [];
+async function play(id) {
+  if (!RECORDING) {
+    try { await fetch("play/" + id, {method: "POST"}); } catch { $("note").textContent = "Cannot reach the demo app."; }
+    return;
+  }
+  const r = RECORDING[id], shift = Date.now() - r.start;
+  for (const [at, m] of r.log) {
+    timers.push(setTimeout(() => {
+      const c = structuredClone(m);
+      if (c.ev) c.ev.ts += shift;
+      take([c]);
+    }, at));
+  }
+}
+function reset() {
+  if (!RECORDING) return fetch("reset", {method: "POST"}).catch(() => {});
+  timers.forEach(clearTimeout); timers = [];
+  take([{type: "reset", mode: "recorded"}]);
+}
+SCENES.forEach(([id, name]) => {
+  const b = el("button", "", name);
+  b.id = "s-" + id;
+  b.insertAdjacentHTML("beforeend", CHECK);
+  // A clicked scene gives up focus, so the space bar moves on instead of replaying it.
+  b.onclick = e => { if (e.detail) b.blur(); play(id); };
+  $("nav").append(b);
+});
+function playNext() {
+  if (mode && upNext() && !Object.values(scenes).includes("playing")) play(upNext()[0]);
+}
+$("next").onclick = playNext;
+$("reset").onclick = e => { if (e.detail) $("reset").blur(); reset(); };
+addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.repeat || e.target.closest("button")) return;
+  e.preventDefault();
+  playNext();
+});
+$("say").textContent = HINT;
+wipe();
+if (RECORDING) draw();
+else {
+  draw();
+  const es = new EventSource("events");
+  let fresh = true;
+  es.onopen = () => { fresh = true; };
+  es.onmessage = m => { if (fresh) { wipe(); fresh = false; } take(JSON.parse(m.data)); };
+  es.onerror = () => { $("note").textContent = "Connection lost, retrying"; };
+}
+}
+</script>
+</body>
+</html>
